@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"strings"
 )
 
 // Point は 2 次元の点。
@@ -77,7 +78,7 @@ func ParseOrderID(s string) (OrderID, error) {
 
 // FindOrders は UserID だけを受け取る。
 func FindOrders(user UserID) []OrderID {
-	return []OrderID{OrderID("o_" + string(user[2:]) + "1")}
+	return []OrderID{OrderID("o_" + strings.TrimPrefix(string(user), "u_") + "1")}
 }
 
 // Settings は外から書き換えられない設定。Go には readonly がないので、非公開のフィールドとメソッドで守る。

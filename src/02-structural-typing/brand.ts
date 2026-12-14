@@ -27,5 +27,5 @@ export function parseOrderID(s: string): OrderID {
 }
 
 export function findOrders(user: UserID): OrderID[] {
-  return [parseOrderID(`o_${user.slice(2)}1`)];
+  return [parseOrderID(`o_${user.replace(/^u_/, "")}1`)];
 }
