@@ -12,10 +12,10 @@ export type AgeError =
   { kind: "not-a-number"; input: string } | { kind: "out-of-range"; value: number };
 
 export function parseAge(input: string): Result<number, AgeError> {
-  const n = Number(input);
-  if (input.trim() === "" || !Number.isInteger(n)) {
+  if (!/^\s*[+-]?\d+\s*$/.test(input)) {
     return err({ kind: "not-a-number", input });
   }
+  const n = Number(input);
   if (n < 0 || n > 150) {
     return err({ kind: "out-of-range", value: n });
   }

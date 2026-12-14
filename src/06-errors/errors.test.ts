@@ -126,6 +126,9 @@ describe("Result 型", () => {
   test("成功と失敗を判別共用体で返す", () => {
     expect(parseAge("16")).toEqual({ ok: true, value: 16 });
     expect(parseAge("abc")).toEqual({ ok: false, error: { kind: "not-a-number", input: "abc" } });
+    for (const input of ["", "1.5", "0x10", "1e2"]) {
+      expect(parseAge(input)).toMatchObject({ ok: false, error: { kind: "not-a-number" } });
+    }
     expect(parseAge("200")).toEqual({ ok: false, error: { kind: "out-of-range", value: 200 } });
   });
 

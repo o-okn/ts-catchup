@@ -69,7 +69,7 @@ func TestParseAge(t *testing.T) {
 	if n, err := ParseAge("16"); err != nil || n != 16 {
 		t.Errorf("ParseAge(16) = %d, %v", n, err)
 	}
-	for input, kind := range map[string]AgeErrorKind{"abc": NotANumber, "": NotANumber, "200": OutOfRange} {
+	for input, kind := range map[string]AgeErrorKind{"abc": NotANumber, "": NotANumber, "1.5": NotANumber, "0x10": NotANumber, "1e2": NotANumber, "200": OutOfRange} {
 		_, err := ParseAge(input)
 		ae, ok := errors.AsType[*AgeError](err)
 		if !ok || ae.Kind != kind {

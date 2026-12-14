@@ -189,6 +189,8 @@ export function parseAge(input: string): Result<number, AgeError> {
 }
 ```
 
+`Number("0x10")` は 16、`Number("1e2")` は 100 になるので、`Number` に渡す前に 10 進の整数だけを正規表現で通している。Go の `strconv.Atoi` と同じ範囲の入力だけを受け付けるため（JS の `Number` と `parseInt` は、どちらも Go の `Atoi` より多くの形を受け付ける）。
+
 呼び出し側は `ok` を見るまで `value` を読めない。
 
 ```ts
@@ -270,7 +272,7 @@ export async function withAwait(): Promise<string> {
 
 なぜこうなっているか。
 
-- **JS は最初から例外の言語だった。** JS は Java に似せて作られ、`try` / `catch` / `throw` を最初（ES3）から持っていた。一方、`Error` を投げるという規則はなく、ブラウザの初期のコードでは文字列を投げることも普通だった。後方互換を壊せないので、今も `throw` は何でも受け付ける
+- **JS は早くから例外の言語になった。** 最初の JS（1995）と ES1 には例外の構文がなく、Java に似た `try` / `catch` / `throw` は ES3（1999）で入った。一方、`Error` を投げるという規則はなく、ブラウザの初期のコードでは文字列を投げることも普通だった。後方互換を壊せないので、今も `throw` は何でも受け付ける
 - **TS は JS の実行時の振る舞いを変えない。** [00-overview.md](00-overview.md) で見たように、TS は型を消せば JS になる。「この関数はこの型の例外しか投げない」を保証するには、呼ばれるすべての関数（型の付いていない JS も含む）を追う必要があり、現実的でない。TS チームは throws 宣言（checked exceptions）を入れない判断をしている。その結果、`catch` で受けた値は `unknown` として扱うしかない
 - **Go は失敗を値にした。** Go は「例外は制御の流れを見えなくする」として例外を採らず、失敗を普通の戻り値にした。`if err != nil` が冗長になる代わりに、どこで失敗しうるかがコードに必ず書かれる。`errors.Is` / `errors.As` と `%w`（Go 1.13）が標準にあるのも、エラーが値で、値として比べたり型で調べたりするのが前提だから
 - **`cause` と `AggregateError` は後から足された。** ES2021 で `AggregateError`、ES2022 で `cause` が入った。それまでは各ライブラリが独自のラップの仕方を持っていたので、今でも `cause` を使わないライブラリは多い。`findError` のような関数が標準にないのも、この歴史の結果
