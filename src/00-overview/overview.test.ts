@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import { fileURLToPath } from "node:url";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import * as userModule from "./user.ts";
 import { greet, type User } from "./user.ts";
@@ -29,7 +30,7 @@ describe("実行時に型は消える", () => {
   });
 
   test("node は .ts をそのまま実行できる", () => {
-    const hello = new URL("./hello.ts", import.meta.url).pathname;
+    const hello = fileURLToPath(new URL("./hello.ts", import.meta.url));
     const result = spawnSync(process.execPath, [hello], { encoding: "utf8" });
 
     expect(result.status).toBe(0);
