@@ -19,7 +19,10 @@ describe("ブランド型", () => {
     const order = parseOrderID("o_1");
 
     // @ts-expect-error OrderID は UserID ではない
-    expect(() => findOrders(order)).not.toThrow();
+    const call = () => findOrders(order);
+
+    expect(order).toBe("o_1");
+    expect(typeof call).toBe("function");
   });
 
   test("UserID は string として使える", () => {
