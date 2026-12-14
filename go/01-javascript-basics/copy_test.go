@@ -28,12 +28,21 @@ func TestStructAssignmentIsShallow(t *testing.T) {
 }
 
 func TestAppendMayOrMayNotShare(t *testing.T) {
-	u := newUser()
-	c := u
-	c.Tags = append(c.Tags, "rust")
+	full := make([]string, 1, 1)
+	grown := append(full, "rust")
+	grown[0] = "changed"
+	if full[0] != "" {
+		t.Errorf("full[0] = %q, want \"\"（cap が足りないと append は新しい配列を作る）", full[0])
+	}
 
-	if len(u.Tags) != 1 {
-		t.Errorf("len(u.Tags) = %d, want 1（長さはスライスごとに持つ）", len(u.Tags))
+	roomy := make([]string, 1, 2)
+	shared := append(roomy, "rust")
+	shared[0] = "changed"
+	if roomy[0] != "changed" {
+		t.Errorf("roomy[0] = %q, want \"changed\"（cap に余裕があると同じ配列に書く）", roomy[0])
+	}
+	if len(roomy) != 1 {
+		t.Errorf("len(roomy) = %d, want 1（長さはスライスごとに持つ）", len(roomy))
 	}
 }
 
