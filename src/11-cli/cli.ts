@@ -74,7 +74,7 @@ export function parseOptions(argv: readonly string[]): Options | "help" {
     repo,
     state,
     concurrency: positiveInt("--concurrency", values.concurrency),
-    timeoutMs: positiveInt("--timeout", values.timeout),
+    timeoutMs: positiveInt("--timeout", values.timeout, MAX_TIMEOUT_MS),
     maxPages: positiveInt("--max-pages", values["max-pages"]),
   };
 }
@@ -94,9 +94,12 @@ function parseCli(argv: readonly string[]) {
   });
 }
 
-function positiveInt(name: string, value: string): number {
-  if (!/^\d+$/.test(value) || Number(value) < 1) {
-    throw new UsageError(`${name} は 1 以上の整数: ${value}`);
+// setTimeout（と AbortSignal.timeout）は 32 ビット符号付き整数を超える ms を 1ms に置き換える。
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
+function positiveInt(name: string, value: string, max = Number.MAX_SAFE_INTEGER): number {
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > max) {
+    throw new UsageError(`${name} は 1〜${max} の整数: ${value}`);
   }
   return Number(value);
 }

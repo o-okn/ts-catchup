@@ -198,7 +198,7 @@ export type Issue = z.infer<typeof IssueSchema>;
 
 - **キャンセルとタイムアウト**: `context` は標準ライブラリのどこでも受け取るので、渡すだけで全部止まる。TS の `AbortSignal` も `fetch` は受け取るが、自分で書いた非同期処理（テストの `sleep` など）は自分で `abort` イベントを聞く必要がある
 - **最初のエラーで残りを止める**: `context.WithCancelCause` と `context.Cause` で、止めることと理由を伝えることが一度にできる。TS の `Promise.all` は失敗を伝えるが、残りの Promise は止められない（Promise にキャンセルの仕組みがない）。止めたければ `AbortController` を別に用意して `abort()` を呼ぶ
-- **数値・時間のオプション**: `flag.DurationVar` で `50ms` がそのまま `time.Duration` になる。TS は文字列で受けて自分で変換・検証する
+- **数値・時間のオプション**: `flag.DurationVar` で `50ms` がそのまま `time.Duration` になる。TS は文字列で受けて自分で変換・検証する。`--timeout` には上限（2147483647 ms）も要る。`setTimeout` や `AbortSignal.timeout` は 32 ビット符号付き整数を超える値を黙って 1ms にするので、大きすぎる値を渡すと即座にタイムアウトする
 - **使い方の表示**: `flag.PrintDefaults` が自動で作る
 - **エラーの種類で分ける**: `errors.Is(err, context.DeadlineExceeded)` で、ラップされたエラーの奥まで見られる。TS の `catch (error: unknown)` は何が来るか分からないので、`instanceof` と signal の状態を見て推測する
 - **配る**: `go build` で実行ファイルが 1 つできる（下）

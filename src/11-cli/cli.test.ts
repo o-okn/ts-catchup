@@ -97,8 +97,9 @@ describe("引数のパース（util.parseArgs）", () => {
     [["a"], "<owner/repo> の形ではない"],
     [["a/b/c"], "<owner/repo> の形ではない"],
     [["--state", "draft", "a/b"], "--state は"],
-    [["--concurrency", "0", "a/b"], "--concurrency は 1 以上の整数"],
-    [["--timeout", "1.5", "a/b"], "--timeout は 1 以上の整数"],
+    [["--concurrency", "0", "a/b"], "--concurrency は 1〜"],
+    [["--timeout", "1.5", "a/b"], "--timeout は 1〜2147483647 の整数"],
+    [["--timeout", "3000000000", "a/b"], "--timeout は 1〜2147483647 の整数"],
     [["--verbose", "a/b"], "Unknown option '--verbose'"],
   ])("%j は UsageError", (argv, message) => {
     expect(() => parseOptions(argv)).toThrow(UsageError);
