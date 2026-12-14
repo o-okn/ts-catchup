@@ -126,6 +126,14 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5))
 
+  src/09-modules-and-tsconfig/packages/app:
+    dependencies:
+      '@ts-catchup/textkit':
+        specifier: workspace:*
+        version: link:../textkit
+
+  src/09-modules-and-tsconfig/packages/textkit: {}
+
 packages:
 
   '@biomejs/biome@2.6.11':

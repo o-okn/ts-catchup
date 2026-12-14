@@ -1,0 +1,2 @@
+packages:
+  - src/09-modules-and-tsconfig/packages/*
