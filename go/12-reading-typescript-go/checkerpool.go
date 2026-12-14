@@ -100,7 +100,9 @@ func NewPool(files []File, n int, assign AssignFunc) *Pool {
 func (p *Pool) CheckerFor(name string) *Checker { return p.assigned[name] }
 
 // CheckAll は Checker ごとに 1 つの仕事を積み、担当するファイルを順にチェックする。
-// Checker の中は 1 スレッドで動くので、Checker 自体はロックなしで書ける。
+// 本物（forEachCheckerGroupDo）と同じく Checker の Mutex を取る。ここでは 1 Checker に 1 つの仕事しか積まないので
+// ロックがなくても競合しないが、ほかの呼び出し（言語サービスなど）と同じ Checker を取り合う本物に合わせている。
+// Checker の中身（cache）は、このロックで「同時に使うのは 1 goroutine だけ」が保証されるので、ロックなしで書ける。
 func (p *Pool) CheckAll(wg WorkGroup) map[string][]string {
 	results := make([][]string, len(p.files))
 	for _, c := range p.Checkers {
