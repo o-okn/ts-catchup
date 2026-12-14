@@ -51,7 +51,7 @@ describe("絞り込み（narrowing）", () => {
     expect(speak(dog)).toBe("wan");
   });
 
-  test("instanceof はプロトタイプの鎖を見る。クラスにしか使えない", () => {
+  test("instanceof はプロトタイプの鎖を見る。実行時に存在するコンストラクタにしか使えない", () => {
     const e: unknown = new RangeError("out of range");
 
     if (e instanceof Error) {

@@ -101,7 +101,7 @@ export function formatValue(value: Primitive | Date | null | undefined): string 
 | 書き方 | 何を見るか | 注意 |
 | --- | --- | --- |
 | `typeof x === "string"` | プリミティブの種類 | `typeof null` は `"object"`。`object` に絞ると `null` が残る |
-| `x instanceof Date` | プロトタイプの鎖（01 章） | クラスにしか使えない。`type` や `interface` には使えない（実行時に存在しない） |
+| `x instanceof Date` | プロトタイプの鎖（01 章） | 実行時に存在するコンストラクタ（class や関数）にしか使えない。`type` や `interface` は実行時に存在しないので使えない |
 | `"meow" in x` | プロパティがあるか | `Cat \| Dog` を、`meow` を持つほうに絞る |
 | `x === null`、`x == null` | 値 | `== null` で `null` と `undefined` の両方 |
 | `x.status === "loading"` | 判別プロパティ | 次の節 |
