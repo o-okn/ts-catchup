@@ -1,6 +1,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import { connect } from "node:net";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -10,6 +11,7 @@ import { type RunningServer, serve } from "./node-server.ts";
 const notes = readFileSync(new URL("./notes.md", import.meta.url), "utf8");
 const handler = createHandler(notes);
 const run = promisify(execFile);
+const nodeMajor = Number(process.versions.node.split(".")[0]);
 
 describe("Web 標準の Request / Response で書いたハンドラ", () => {
   test("サーバーを立てずに、Request を渡して Response を受け取れる", async () => {
@@ -37,10 +39,18 @@ describe("Web 標準の Request / Response で書いたハンドラ", () => {
     expect(chunks).toEqual(["1\n", "2\n", "3\n"]);
   });
 
-  test("URL と URLSearchParams で入力を読み、検証する", async () => {
-    const res = await handler(new Request("http://example.test/count?to=abc"));
+  test.each([
+    ["abc", 400],
+    ["1.0", 400],
+    ["0x5", 400],
+    ["0", 400],
+    ["101", 400],
+    ["", 200],
+    ["7", 200],
+  ])("URL と URLSearchParams で入力を読み、検証する（to=%s → %i）", async (to, status) => {
+    const res = await handler(new Request(`http://example.test/count?to=${to}`));
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(status);
   });
 });
 
@@ -87,16 +97,38 @@ describe("Node で HTTP サーバーとして動かす", () => {
     expect(res.status).toBe(404);
   });
 
-  test("--permission でもネットワークは制限されない（Node 24 の権限モデルはファイルなどが対象）", async () => {
-    const script = `const r = await fetch(${JSON.stringify(`${server.url}/`)}); console.log(await r.text());`;
-    const { stdout } = await run(process.execPath, [
-      "--permission",
-      "--input-type=module",
-      "-e",
-      script,
-    ]);
+  test.runIf(nodeMajor === 24)(
+    "Node 24 では --permission でもネットワークは制限されない（権限モデルはファイルなどが対象）",
+    async () => {
+      const script = `const r = await fetch(${JSON.stringify(`${server.url}/`)}); console.log(await r.text());`;
+      const { stdout } = await run(process.execPath, [
+        "--permission",
+        "--input-type=module",
+        "-e",
+        script,
+      ]);
 
-    expect(stdout).toBe("ok\n\n");
+      expect(stdout).toBe("ok\n\n");
+    },
+  );
+
+  test("Host ヘッダが URL として不正でも、プロセスは落ちず 400 を返す", async () => {
+    const { port } = new URL(server.url);
+    const raw = await new Promise<string>((resolve, reject) => {
+      const socket = connect(Number(port), "127.0.0.1", () => {
+        socket.end("GET / HTTP/1.1\r\nHost: exa mple\r\nConnection: close\r\n\r\n");
+      });
+      let data = "";
+      socket.setEncoding("utf8");
+      socket.on("data", (chunk: string) => {
+        data += chunk;
+      });
+      socket.on("end", () => resolve(data));
+      socket.on("error", reject);
+    });
+
+    expect(raw).toMatch(/^HTTP\/1\.1 400 /);
+    expect(await (await fetch(`${server.url}/`)).text()).toBe("ok\n");
   });
 });
 

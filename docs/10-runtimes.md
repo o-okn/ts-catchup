@@ -64,7 +64,7 @@ const res = await handler(new Request("http://example.test/notes?q=Go"));
 expect(await res.json()).toEqual({ query: "Go", lines: [/* ... */] });
 ```
 
-`/count` は本文を `ReadableStream` で少しずつ作る。Go で `Flush` しながら書くのにあたる。
+`/count` は本文を `ReadableStream` で少しずつ作る。Go で `Flush` しながら書くのにあたる。`to` は `/^\d+$/` で 10 進の整数だけを受け付ける。`Number("1.0")` や `Number("0x5")` は数値になってしまうので、Go の `strconv.Atoi` とそろえるには文字列の段階で絞る必要がある。
 
 ### サーバーを立てる部分だけがランタイムごとに違う
 
@@ -77,7 +77,7 @@ const notes = await readFile(notesPath, "utf8");
 const server = await serve(createHandler(notes), Number(process.env.PORT ?? "0"));
 ```
 
-Node の `node:http` は Web 標準より前（2009 年）からある API で、`IncomingMessage` / `ServerResponse` という独自の型を使う。`Request` / `Response` を直接は受け取らないので、`node-server.ts` で相互に変換している（ヘッダ、本文のストリームを `Readable.toWeb` で変換、など）。実務では Hono や `@whatwg-node/server` のようなライブラリがこの変換を持っている。
+Node の `node:http` は Web 標準より前（2009 年）からある API で、`IncomingMessage` / `ServerResponse` という独自の型を使う。`Request` / `Response` を直接は受け取らないので、`node-server.ts` で相互に変換している（ヘッダ、本文のストリームを `Readable.toWeb` で変換、など）。`Host` ヘッダが URL として不正だと `new URL` が例外を投げるので、変換は try / catch で囲み 400 を返す。ここで投げた例外を放っておくと、`request` イベントの中の未捕捉例外になり、**プロセスごと落ちる**。Go の `net/http` はハンドラの panic を接続ごとに回復するが、Node はそうしない。実務では Hono や `@whatwg-node/server` のようなライブラリがこの変換を持っている。
 
 ```sh
 node src/10-runtimes/main.ts            # listening on http://127.0.0.1:XXXXX
@@ -148,7 +148,7 @@ spawnSync(process.execPath, ["--permission", "-e", readNotes]);                 
 spawnSync(process.execPath, ["--permission", `--allow-fs-read=${notesPath}`, "-e", readNotes]); // 読める
 ```
 
-ただし Node 24 の権限モデルが制限するのはファイル、子プロセス、ワーカー、ネイティブアドオン、WASI で、**ネットワークは対象外**（`node --help` に `--allow-net` がない）。テストでも、`--permission` を付けたプロセスから `fetch` で自分のサーバーを叩けることを確かめている。
+ただし Node 24 の権限モデルが制限するのはファイル、子プロセス、ワーカー、ネイティブアドオン、WASI で、**ネットワークは対象外**（`node --help` に `--allow-net` がない）。テストでも、`--permission` を付けたプロセスから `fetch` で自分のサーバーを叩けることを確かめている（Node 24 のときだけ走らせる。権限モデルは版ごとに対象が広がっているので、新しい Node では変わりうる）。
 
 Bun には権限の仕組みはない。Go にもない。Go は「プログラムは OS のプロセスの権限で動く。制限するのは OS（コンテナ、seccomp など）の仕事」という立場。
 

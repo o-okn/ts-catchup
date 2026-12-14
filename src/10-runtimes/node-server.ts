@@ -12,7 +12,15 @@ export type RunningServer = {
 // Deno.serve や Bun.serve はこの変換を持っていて、handler をそのまま渡せる。
 export function serve(handler: Handler, port = 0): Promise<RunningServer> {
   const server = createServer((req, res) => {
-    handler(toRequest(req))
+    let request: Request;
+    try {
+      request = toRequest(req);
+    } catch (error: unknown) {
+      res.statusCode = 400;
+      res.end(String(error));
+      return;
+    }
+    handler(request)
       .then((response) => writeResponse(response, res))
       .catch((error: unknown) => {
         res.statusCode = 500;
