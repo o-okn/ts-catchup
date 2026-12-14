@@ -132,6 +132,9 @@ func TestTicker(t *testing.T) {
 		if !slices.Equal(got, []int{1, 2, 3}) {
 			t.Errorf("Take() = %v", got)
 		}
+		if got := Take(make(chan int), -1); len(got) != 0 {
+			t.Errorf("Take(-1) = %v, want empty", got)
+		}
 	})
 }
 

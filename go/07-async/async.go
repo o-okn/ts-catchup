@@ -103,10 +103,10 @@ func Ticker(ctx context.Context, interval time.Duration) <-chan int {
 
 // Take は ch から n 個読む。
 func Take[T any](ch <-chan T, n int) []T {
-	out := make([]T, 0, n)
 	if n <= 0 {
-		return out
+		return nil
 	}
+	out := make([]T, 0, n)
 	for v := range ch {
 		out = append(out, v)
 		if len(out) >= n {

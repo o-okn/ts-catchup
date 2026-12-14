@@ -103,7 +103,7 @@ ESM のモジュールの評価そのものが Promise の中で進むので、`
 
 ### Promise と async / await の正体
 
-Promise は「あとで決まる値」を表すオブジェクトで、状態は `pending` → `fulfilled`（値）か `rejected`（理由）のどちらかに**一度だけ**変わる。Go で言えば、容量 1 の channel に一度だけ値を送り、何人でも何度でも受け取れるもの、に近い。
+Promise は「あとで決まる値」を表すオブジェクトで、状態は `pending` → `fulfilled`（値）か `rejected`（理由）のどちらかに**一度だけ**変わる。Go で言えば、「値を変数に入れてから `close` する channel」に近い。`close` された channel は何人が何度受け取ってもすぐ返るので、全員が「決着した」ことを知り、値は変数から読む（`sync.Once` で一度だけ値を決めるのにも近い）。値を送るだけの channel は、一度受け取ると値が消えるので Promise とは違う。
 
 - `new Promise((resolve, reject) => { ... })` に渡した関数は**その場で同期的に**実行される（`promiseExecutorIsSync`）。非同期になるのは `then` に渡したコールバックのほう
 - `async` 関数は必ず Promise を返す。中の `throw` は拒否になる（[06-errors.md](06-errors.md)）
