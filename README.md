@@ -13,30 +13,36 @@ TypeScript（と、その土台の JavaScript）を Go と見比べながらキ�
 src/NN-<topic>/     TS のコードとテスト（Vitest）
 go/NN-<topic>/      同じことをする Go のコードとテスト
 docs/NN-<topic>.md  見比べノート
+docs/README.md      目次と読む順番
+docs/cheatsheet.md  Go ↔ TS の早見表
+docs/pitfalls.md    Go を書く人が TS でつまずくところ
 ```
 
 ## 章
 
+読む順番は [docs/README.md](docs/README.md) に書いた。「Go のあれは TS では何か」を引くときは [docs/cheatsheet.md](docs/cheatsheet.md)、つまずいたときは [docs/pitfalls.md](docs/pitfalls.md)。
+
 | 章 | 主に学ぶこと |
 | --- | --- |
-| JavaScript の土台 | 値と参照、クロージャ、`this`、プロトタイプ、等価性、イベントループの入口 |
-| 型の基本と構造的型付け | 型推論、object 型、interface と type、Go の interface との違い |
-| union と絞り込み | リテラル型、判別共用体、網羅性チェック、Go の type switch との比較 |
-| ジェネリクス | 型パラメータと制約、Go のジェネリクスとの比較 |
-| 型レベルプログラミング | conditional / mapped / template literal 型、`infer`、`satisfies` |
-| エラー処理 | 例外、`unknown`、Result 型、Go の `error` との比較 |
-| 非同期 | Promise、async/await、イベントループ、AbortController、goroutine・channel・context との比較 |
-| 外から来るデータの検証 | 型は実行時に消える。スキーマで検証する |
-| モジュールと tsconfig | ESM、パッケージ、Go modules との比較 |
-| ランタイム | Node・Deno・Bun の違い |
-| 小さな CLI | ここまでの総まとめ。Go 版も作る |
-| TypeScript 7 を読む | Go で書き直されたコンパイラのソースを読む |
+| [00. 読み方と、TS が実行されるまで](docs/00-overview.md) | 道具と tsconfig、型テストの確かめ方、type stripping、型は実行時に残らない |
+| [01. JavaScript の土台](docs/01-javascript-basics.md) | 値と参照、クロージャ、`this`、プロトタイプ、等価性、コピー（イベントループは 07 で扱う） |
+| [02. 型の基本と構造的型付け](docs/02-structural-typing.md) | 型推論、object 型、interface と type、Go の interface との違い、ブランド型 |
+| [03. union と絞り込み](docs/03-unions-and-narrowing.md) | リテラル型、判別共用体、網羅性チェック、Go の type switch との比較 |
+| [04. ジェネリクス](docs/04-generics.md) | 型パラメータと制約、Go のジェネリクスとの比較、変性 |
+| [05. 型レベルプログラミング](docs/05-type-level.md) | conditional / mapped / template literal 型、`infer`、`satisfies` |
+| [06. エラー処理](docs/06-errors.md) | 例外、`unknown`、Result 型、Go の `error` との比較 |
+| [07. 非同期](docs/07-async.md) | Promise、async/await、イベントループ、AbortController、goroutine・channel・context との比較 |
+| [08. 外から来るデータの検証](docs/08-runtime-validation.md) | 型は実行時に消える。スキーマ（Zod）で検証する |
+| [09. モジュールと tsconfig](docs/09-modules-and-tsconfig.md) | ESM、パッケージ、Go modules との比較 |
+| [10. ランタイム](docs/10-runtimes.md) | Node・Deno・Bun の違い（Deno と Bun は docs のみで、実行は Node） |
+| [11. 小さな CLI](docs/11-cli.md) | ここまでの総まとめ。同じ CLI を Go でも作る |
+| [12. TypeScript 7 を読む](docs/12-reading-typescript-go.md) | Go で書き直されたコンパイラのソースを読む |
 
 進め方は GitHub の issue を参照。
 
 ## 動かし方
 
-必要なもの: Node 24 以上、pnpm（版は `package.json` の `packageManager`）、Go（版は `go/go.mod`）。
+必要なもの: Node 24 以上（09 章の `import.meta.main` は 24.2 から）、pnpm（版は `package.json` の `packageManager`）、Go（版は `go/go.mod`）。TypeScript は 7.0.2（Go で書き直されたネイティブ版）を devDependencies で入れる。
 
 ```sh
 pnpm install
@@ -54,6 +60,6 @@ go vet ./...
 go test ./...
 ```
 
-CI（`.github/workflows/ci.yml`）は、すべてのブランチへの push と pull request で上の検査を走らせる。
+CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）は、すべてのブランチへの push と pull request で上の検査を走らせる。
 
-TS 側の道具と設定の理由は [docs/00-overview.md](docs/00-overview.md) に書いた。
+1 章だけ動かすときは `pnpm test src/07-async`、`cd go && go test ./07-async/...` のようにディレクトリで絞る。TS 側の道具と設定の理由は [docs/00-overview.md](docs/00-overview.md) に書いた。

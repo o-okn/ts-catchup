@@ -135,7 +135,7 @@ export function assertIsUser(value: unknown): asserts value is User {
 - `asserts value is User` の関数は、呼んだあとの行から `value` が `User` になる。通らなければ例外を投げる。Go の「`if err != nil { return }` のあとは正常な値」の流れを、型で表したものに近い
 - TS 5.5 からは `values.filter((v) => v !== undefined)` のような単純な式なら、型ガードを書かなくても推論される
 
-注意: **TS は型ガードの中身を検査しない**。`(value): value is User => typeof value === "object"` と嘘を書いても、TS はそれを信じる（テストの `lyingGuard`）。型ガードは「ここは自分が責任を持つ」という宣言で、`as` と同じくらい危険な場所。外から来るデータの検証を手で書かずにスキーマで行う理由はここにある（「外から来るデータの検証」の章）。
+注意: **TS は型ガードの中身を検査しない**。`(value): value is User => typeof value === "object"` と嘘を書いても、TS はそれを信じる（テストの `lyingGuard`）。型ガードは「ここは自分が責任を持つ」という宣言で、`as` と同じくらい危険な場所。外から来るデータの検証を手で書かずにスキーマで行う理由はここにある（「外から来るデータの検証」の章、[08-runtime-validation.md](08-runtime-validation.md)）。
 
 ### 違いと理由
 
