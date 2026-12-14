@@ -14,6 +14,10 @@ export class TtlCache<K, V> {
   }
 
   get(key: K): V | undefined {
+    return this.#lookup(key)?.value;
+  }
+
+  #lookup(key: K): Entry<V> | undefined {
     const entry = this.#entries.get(key);
     if (entry === undefined) {
       return undefined;
@@ -22,7 +26,7 @@ export class TtlCache<K, V> {
       this.#entries.delete(key);
       return undefined;
     }
-    return entry.value;
+    return entry;
   }
 
   set(key: K, value: V): void {
@@ -30,9 +34,9 @@ export class TtlCache<K, V> {
   }
 
   getOrSet(key: K, load: (key: K) => V): V {
-    const cached = this.get(key);
+    const cached = this.#lookup(key);
     if (cached !== undefined) {
-      return cached;
+      return cached.value;
     }
     const value = load(key);
     this.set(key, value);

@@ -48,6 +48,19 @@ describe("型付きのキャッシュ（クラスの型パラメータ）", () =
     expect(calls).toEqual([1]);
   });
 
+  test("値が undefined でも、入っていれば load を呼ばない", () => {
+    const cache = new TtlCache<number, string | undefined>(1000, clock().now);
+    let calls = 0;
+    const load = () => {
+      calls += 1;
+      return undefined;
+    };
+
+    expect(cache.getOrSet(1, load)).toBeUndefined();
+    expect(cache.getOrSet(1, load)).toBeUndefined();
+    expect(calls).toBe(1);
+  });
+
   test("メソッドにも型パラメータを付けられる", () => {
     const cache = new TtlCache<string, number>(1000, clock().now);
     cache.set("a", 1);

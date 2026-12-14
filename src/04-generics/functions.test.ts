@@ -112,6 +112,19 @@ describe("推論が効く場面と効かない場面", () => {
     expect(names).toEqual(["gopher", "ferris", "duke"]);
   });
 
+  test("デフォルト型のある型パラメータは省けるが、推論ではなくデフォルト型で埋まる", () => {
+    function pair<A, B = string>(a: A, b: B): [A, B] {
+      return [a, b];
+    }
+    const inferred = pair(1, true);
+    const partial = pair<number>(1, "x");
+
+    expectTypeOf(inferred).toEqualTypeOf<[number, boolean]>();
+    expectTypeOf(partial).toEqualTypeOf<[number, string]>();
+    // @ts-expect-error B は推論されず string になるので、true は渡せない
+    expect(pair<number>(1, true)).toEqual([1, true]);
+  });
+
   test("可変長引数はタプルとして推論される", () => {
     expectTypeOf(tuple(1, "a", true)).toEqualTypeOf<[number, string, boolean]>();
   });
