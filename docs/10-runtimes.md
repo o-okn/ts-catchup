@@ -29,7 +29,7 @@ mux.HandleFunc("GET /notes", func(w http.ResponseWriter, r *http.Request) {
 
 - サーバーもクライアントも、ルーティング（Go 1.22 から `"GET /notes"` のようにメソッドを書ける）も、JSON も、標準ライブラリにある
 - `http.Handler` は「`ResponseWriter` と `*Request` を受け取る」インターフェースで、`httptest.NewRecorder` を渡せばサーバーなしでテストでき、`httptest.NewServer` で本物のサーバーにもできる
-- [server/main.go](../go/10-runtimes/server/main.go) は `//go:embed notes.md` でファイルを実行ファイルに埋め込んでいる。`go build` でできる約 9 MB のファイル 1 つ（macOS の arm64 で試した。依存はOSのシステムライブラリだけ）をコピーすれば、どこでも動く
+- [handler.go](../go/10-runtimes/handler.go) の `DefaultNotes` は `//go:embed notes.md` でファイルを実行ファイルに埋め込んでいる（`//go:embed` は自分のパッケージのディレクトリより上のファイルを指せないので、`notes.md` は `go/10-runtimes/` に置いた）。[server/main.go](../go/10-runtimes/server/main.go) はそれを使う。`go build` でできる約 9 MB のファイル 1 つ（macOS の arm64 で試した。依存はOSのシステムライブラリだけ）をコピーすれば、どこでも動く
 
 「ランタイム」にあたるもの（ガベージコレクタ、goroutine のスケジューラ）は、Go では実行ファイルの中に一緒にリンクされる。実行する側に何かを入れておく必要がない。
 
@@ -64,7 +64,7 @@ const res = await handler(new Request("http://example.test/notes?q=Go"));
 expect(await res.json()).toEqual({ query: "Go", lines: [/* ... */] });
 ```
 
-`/count` は本文を `ReadableStream` で少しずつ作る。Go で `Flush` しながら書くのにあたる。`to` は `/^\d+$/` で 10 進の整数だけを受け付ける。`Number("1.0")` や `Number("0x5")` は数値になってしまうので、Go の `strconv.Atoi` とそろえるには文字列の段階で絞る必要がある。
+`/count` は本文を `ReadableStream` で少しずつ作る。Go で `Flush` しながら書くのにあたる。`to` は `/^\+?\d+$/` で 10 進の整数だけを受け付ける。`Number("1.0")` や `Number("0x5")` は数値になってしまうので、Go の `strconv.Atoi` とそろえるには文字列の段階で絞る必要がある。
 
 ### サーバーを立てる部分だけがランタイムごとに違う
 

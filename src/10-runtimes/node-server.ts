@@ -62,7 +62,8 @@ function toRequest(req: IncomingMessage): Request {
   }
   const method = req.method ?? "GET";
   const hasBody = method !== "GET" && method !== "HEAD";
-  return new Request(new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`), {
+  // new URL(req.url, base) だと "//notes" がホスト名として読まれるので、文字列をつないでパスとして扱う。
+  return new Request(new URL(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`), {
     method,
     headers,
     ...(hasBody ? { body: Readable.toWeb(req), duplex: "half" } : {}),

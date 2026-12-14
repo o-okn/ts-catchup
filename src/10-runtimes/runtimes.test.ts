@@ -11,6 +11,21 @@ import { type RunningServer, serve } from "./node-server.ts";
 const notes = readFileSync(new URL("./notes.md", import.meta.url), "utf8");
 const handler = createHandler(notes);
 const run = promisify(execFile);
+function rawRequest(port: number, text: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = connect(port, "127.0.0.1", () => {
+      socket.end(text);
+    });
+    let data = "";
+    socket.setEncoding("utf8");
+    socket.on("data", (chunk: string) => {
+      data += chunk;
+    });
+    socket.on("end", () => resolve(data));
+    socket.on("error", reject);
+  });
+}
+
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 
 describe("Web 標準の Request / Response で書いたハンドラ", () => {
@@ -47,6 +62,7 @@ describe("Web 標準の Request / Response で書いたハンドラ", () => {
     ["101", 400],
     ["", 200],
     ["7", 200],
+    ["%2B5", 200],
   ])("URL と URLSearchParams で入力を読み、検証する（to=%s → %i）", async (to, status) => {
     const res = await handler(new Request(`http://example.test/count?to=${to}`));
 
@@ -91,6 +107,16 @@ describe("Node で HTTP サーバーとして動かす", () => {
     expect(await res.text()).toBe("1\n2\n3\n4\n5\n");
   });
 
+  test("// で始まるパスもパスとして扱う（ホスト名にならない）", async () => {
+    const { port } = new URL(server.url);
+    const raw = await rawRequest(
+      Number(port),
+      "GET //notes HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    );
+
+    expect(raw).toMatch(/^HTTP\/1\.1 404 /);
+  });
+
   test("知らないパスは 404", async () => {
     const res = await fetch(`${server.url}/nope`);
 
@@ -114,18 +140,10 @@ describe("Node で HTTP サーバーとして動かす", () => {
 
   test("Host ヘッダが URL として不正でも、プロセスは落ちず 400 を返す", async () => {
     const { port } = new URL(server.url);
-    const raw = await new Promise<string>((resolve, reject) => {
-      const socket = connect(Number(port), "127.0.0.1", () => {
-        socket.end("GET / HTTP/1.1\r\nHost: exa mple\r\nConnection: close\r\n\r\n");
-      });
-      let data = "";
-      socket.setEncoding("utf8");
-      socket.on("data", (chunk: string) => {
-        data += chunk;
-      });
-      socket.on("end", () => resolve(data));
-      socket.on("error", reject);
-    });
+    const raw = await rawRequest(
+      Number(port),
+      "GET / HTTP/1.1\r\nHost: exa mple\r\nConnection: close\r\n\r\n",
+    );
 
     expect(raw).toMatch(/^HTTP\/1\.1 400 /);
     expect(await (await fetch(`${server.url}/`)).text()).toBe("ok\n");

@@ -23,7 +23,7 @@ export function createHandler(notes: string): Handler {
 
     if (request.method === "GET" && url.pathname === "/count") {
       const raw = url.searchParams.get("to") || "3";
-      const to = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+      const to = /^\+?\d+$/.test(raw) ? Number(raw) : Number.NaN;
       if (!(to >= 1 && to <= 100)) {
         return Response.json({ error: "to は 1〜100 の整数" }, { status: 400 });
       }
