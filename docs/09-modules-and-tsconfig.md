@@ -122,6 +122,8 @@ import { wordCount } from "@ts-catchup/textkit";
 import { slugify } from "@ts-catchup/textkit/slug";
 ```
 
+`main.ts` の `if (import.meta.main)` は「このファイルが `node` に直接渡されたときだけ」を表す。Go の `package main` の `main()` にあたるものが JS にはないので、Python の `if __name__ == "__main__"` と同じ発想で判定する。`import.meta.main` は Node 24.2 で入ったので、それより前の 24 系では `undefined` になり何も出力しない。
+
 `workspace:*` は「npm から取らず、ワークスペースの中のこのパッケージを使う」という意味で、pnpm は `packages/app/node_modules/@ts-catchup/textkit` に textkit へのシンボリックリンクを張る。Go で言えば、同じリポジトリの中の別モジュールを `replace` でローカルのディレクトリに向けるのに近い（`go.work` がこれにあたる）。
 
 この章では textkit の `exports` が `.ts` を直接指している。ビルドせずに Node でそのまま動かせるのは、Node がシンボリックリンクをたどって実体のパス（`node_modules` の外）でファイルを扱うからだ。Node は **`node_modules` の中の `.ts` の型は消さない**（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`）。npm に出すパッケージが TS のまま配られると、利用者の Node や TS のバージョン次第で動かなくなるので、ビルドした JS を配らせるための制限だ。テストでは `--preserve-symlinks`（リンクのパスのまま扱う）で実行すると、この理由で落ちることを確かめている。
@@ -172,7 +174,7 @@ TS 7 では古い `moduleResolution: node10`（旧 `node`）は削除された�
 
 ### バージョンとロックファイル
 
-npm の依存は `"^4.6.0"` のように**範囲**で書くのが普通で、`pnpm install` のたびに範囲内の最新が選ばれうる。だから実際に選んだバージョンを `pnpm-lock.yaml` に記録し、CI では `pnpm install --frozen-lockfile` でロックファイルどおりに入れる。また npm は同じパッケージの複数バージョンを同時に入れられる（依存ごとに別の `node_modules`）ので、Go のように「1 モジュール 1 バージョン」に絞らなくてもよい。
+npm の依存は `"^4.6.0"` のように**範囲**で書くのが普通で、範囲だけでは「どれを入れるか」が決まらない（ロックファイルなしで入れれば、その時点の範囲内の最新が選ばれる）。だから実際に選んだバージョンを `pnpm-lock.yaml` に記録し、以後の `pnpm install` はロックファイルどおりに入れる。CI の `pnpm install --frozen-lockfile` は、package.json とロックファイルが食い違っていたら黙って更新せずにエラーにする。また npm は同じパッケージの複数バージョンを同時に入れられる（依存ごとに別の `node_modules`）ので、Go のように「1 モジュール 1 バージョン」に絞らなくてもよい。
 
 このリポジトリの package.json は範囲ではなく固定バージョンで書いているが、依存の依存は範囲で書かれているので、ロックファイルは要る。
 
