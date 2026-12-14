@@ -36,4 +36,24 @@ docs/NN-<topic>.md  見比べノート
 
 ## 動かし方
 
-雛形ができたら（issue #1）ここに書く。
+必要なもの: Node 24 以上、pnpm（版は `package.json` の `packageManager`）、Go（版は `go/go.mod`）。
+
+```sh
+pnpm install
+
+pnpm typecheck   # tsc --noEmit。テストの中の型テスト（expectTypeOf、@ts-expect-error）もここで検査する
+pnpm lint        # Biome の lint と format の検査
+pnpm format      # Biome で整形して書き込む
+pnpm test        # Vitest（実行時の振る舞い。型は見ない）
+
+node src/00-overview/hello.ts   # Node は .ts をそのまま実行できる（型は消すだけで検査しない）
+
+cd go
+gofmt -l .       # 出力が空なら整形済み
+go vet ./...
+go test ./...
+```
+
+CI（`.github/workflows/ci.yml`）は、すべてのブランチへの push と pull request で上の検査を走らせる。
+
+TS 側の道具と設定の理由は [docs/00-overview.md](docs/00-overview.md) に書いた。
