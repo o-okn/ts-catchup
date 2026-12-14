@@ -1,0 +1,9 @@
+{
+  "name": "@ts-catchup/app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ts-catchup/textkit": "workspace:*"
+  }
+}
