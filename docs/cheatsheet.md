@@ -41,7 +41,7 @@ TS の列は、このリポジトリの設定（strict、`nodenext`、`erasableS
 | `if x != nil` を重ねる | `x?.y?.z` | [01](01-javascript-basics.md#4-等価性null-と-undefinedtruthy--falsy-と-) |
 | `*int` で「0」と「未指定」を分ける | `undefined` を未指定にして `x ?? 既定値`（`\|\|` は `0` や `""` も置き換える） | [01](01-javascript-basics.md#4-等価性null-と-undefinedtruthy--falsy-と-) |
 | `==` | `===`（`==` は型変換する。使わない） | [01](01-javascript-basics.md#4-等価性null-と-undefinedtruthy--falsy-と-) |
-| `v, ok := m[k]` | `noUncheckedIndexedAccess` で `T \| undefined`、`map.get(k)` も `V \| undefined` | [00](00-overview.md#tsconfig-で何をしているか) |
+| `v, ok := m[k]` | `ok` は `map.has(k)`。`map.get(k)` は `V \| undefined` で、値が `undefined` のときと区別できない。配列・Record は `noUncheckedIndexedAccess` で `T \| undefined` | [00](00-overview.md#tsconfig-で何をしているか) |
 | ループ変数は周回ごと（Go 1.22〜） | `for (let ...)` は周回ごと。`var` は使わない | [01](01-javascript-basics.md#2-let--const--ブロックスコープとクロージャ) |
 | メソッド値 `f := obj.M`（レシーバが付いたまま） | `const f = obj.m` は `this` を失う。アロー関数か `bind` | [01](01-javascript-basics.md#3-this-の決まり方アロー関数class-の正体) |
 | 埋め込みで委譲 | `class` と `extends`（中身はプロトタイプの鎖） | [01](01-javascript-basics.md#class-の正体はプロトタイプ) |
