@@ -31,7 +31,7 @@ func (p UserPatch) Apply(u User) User {
 // 型でなく実行時の値（reflect）として得られる。
 func FieldNames(v any) []string {
 	t := reflect.TypeOf(v)
-	if t.Kind() != reflect.Struct {
+	if t == nil || t.Kind() != reflect.Struct {
 		return nil
 	}
 	names := make([]string, 0, t.NumField())

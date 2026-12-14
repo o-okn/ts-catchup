@@ -12,6 +12,7 @@ import (
 
 // MatchRoute は "/users/:id" のようなパターンに path を当てはめ、
 // パラメータ名から値への map を返す。合わなければ ok は false。
+// パラメータのセグメントが空のとき、エスケープが不正なときも合わないとみなす。
 func MatchRoute(pattern, path string) (params map[string]string, ok bool) {
 	patternSegs := strings.Split(pattern, "/")
 	pathSegs := strings.Split(path, "/")
@@ -24,7 +25,7 @@ func MatchRoute(pattern, path string) (params map[string]string, ok bool) {
 		actual := pathSegs[i]
 		if name, isParam := strings.CutPrefix(seg, ":"); isParam {
 			v, err := url.PathUnescape(actual)
-			if err != nil {
+			if err != nil || v == "" {
 				return nil, false
 			}
 			params[name] = v

@@ -190,6 +190,8 @@ describe("template literal 型", () => {
   test("合わないパスは undefined", () => {
     expect(matchRoute("/users/:id", "/users")).toBeUndefined();
     expect(matchRoute("/users/:id", "/teams/1")).toBeUndefined();
+    expect(matchRoute("/users/:id", "/users/")).toBeUndefined();
+    expect(matchRoute("/users/:id", "/users/%E0")).toBeUndefined();
   });
 
   test("パターンが文字列リテラルでないと、型は何も教えてくれない", () => {

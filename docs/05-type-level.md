@@ -235,7 +235,7 @@ params?.userId; // string
 params?.id;     // 型エラー
 ```
 
-Go の `MatchRoute` と同じことを実行時にしているが、**呼び出し側に書いたパターンの文字列から戻り値の型が決まる**。Go でこれをやるには、上のようにコード生成が要る。
+Go の `MatchRoute` と同じことを実行時にしている（空のセグメントや不正なエスケープは「合わない」とみなす点もそろえた。`decodeURIComponent` は不正なエスケープで `URIError` を投げるので、`try` / `catch` で `undefined` に変える。Go の `url.PathUnescape` はエラーを値で返す。この違いは [06-errors.md](06-errors.md) の題材）。違うのは、**呼び出し側に書いたパターンの文字列から戻り値の型が決まる**こと。Go でこれをやるには、上のようにコード生成が要る。
 
 実装で 1 か所、型の計算と実行時の値をつなぐところがある。実行時に作れるのは `Record<string, string>` で、それが `RouteParams<Path>` だと tsc は証明できない。`as RouteParams<Path>` と書けば通るが、このリポジトリでは `as` を使わないので、**型ガード**（`params is RouteParams<Path>`）で書いた。
 

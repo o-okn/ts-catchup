@@ -18,6 +18,14 @@ function hasParams<Path extends string>(
     .every((seg) => seg.slice(1) in params);
 }
 
+function safeDecode(segment: string): string | undefined {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return undefined;
+  }
+}
+
 export function matchRoute<Path extends string>(
   pattern: Path,
   path: string,
@@ -35,7 +43,11 @@ export function matchRoute<Path extends string>(
       return undefined;
     }
     if (seg.startsWith(":")) {
-      params[seg.slice(1)] = decodeURIComponent(actual);
+      const value = safeDecode(actual);
+      if (value === undefined || value === "") {
+        return undefined;
+      }
+      params[seg.slice(1)] = value;
     } else if (seg !== actual) {
       return undefined;
     }

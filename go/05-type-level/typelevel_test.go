@@ -25,7 +25,7 @@ func TestMatchRoute(t *testing.T) {
 }
 
 func TestMatchRouteMismatch(t *testing.T) {
-	for _, path := range []string{"/users", "/teams/1"} {
+	for _, path := range []string{"/users", "/teams/1", "/users/", "/users/%zz"} {
 		if _, ok := MatchRoute("/users/:id", path); ok {
 			t.Errorf("MatchRoute(%q) ok = true, want false", path)
 		}
@@ -93,5 +93,8 @@ func TestFieldNames(t *testing.T) {
 	}
 	if got := FieldNames(42); got != nil {
 		t.Errorf("FieldNames(42) = %v, want nil", got)
+	}
+	if got := FieldNames(nil); got != nil {
+		t.Errorf("FieldNames(nil) = %v, want nil", got)
 	}
 }
